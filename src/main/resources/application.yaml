@@ -3,7 +3,7 @@ spring:
     name: usuario
 
   datasource:
-    url: ${DB_URL}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/db_usuario}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
@@ -15,6 +15,12 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-        logging:
-          level:
-            org.springframework.security: DEBUG
+viacep:
+  url: ${VIACEP_URL:https://viacep.com.br}
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+
+jwt:
+  secret: ${JWT_SECRET}

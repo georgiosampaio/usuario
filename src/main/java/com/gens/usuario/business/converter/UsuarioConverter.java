@@ -19,8 +19,8 @@ public class UsuarioConverter {
                 .nome(usuarioDTO.getNome())
                 .email(usuarioDTO.getEmail())
                 .senha(usuarioDTO.getSenha())
-                .enderecos(paraListaEnderecos(usuarioDTO.getEnderecos()))
-                .telefones(paraListaTelefones(usuarioDTO.getTelefones()))
+                .enderecos(usuarioDTO.getEnderecos() != null ? paraListaEnderecos(usuarioDTO.getEnderecos()) : null)
+                .telefones(usuarioDTO.getTelefones() != null ? paraListaTelefones(usuarioDTO.getTelefones()) : null)
                 .build();
     }
 
@@ -54,9 +54,8 @@ public class UsuarioConverter {
         return UsuarioDTO.builder()
                 .nome(usuarioEntity.getNome())
                 .email(usuarioEntity.getEmail())
-                .senha(usuarioEntity.getSenha())
-                .enderecos(paraListaEnderecosDTO(usuarioEntity.getEnderecos()))
-                .telefones(paraListaTelefonesDTO(usuarioEntity.getTelefones()))
+                .enderecos(usuarioEntity.getEnderecos() != null ? paraListaEnderecosDTO(usuarioEntity.getEnderecos()) : null)
+                .telefones(usuarioEntity.getTelefones() != null ? paraListaTelefonesDTO(usuarioEntity.getTelefones()) : null)
                 .build();
     }
 
@@ -117,6 +116,26 @@ public class UsuarioConverter {
                 .id(telefoneEntity.getId())
                 .ddd(telefoneDTO.getDdd() != null ? telefoneDTO.getDdd() : telefoneEntity.getDdd())
                 .numero(telefoneDTO.getNumero() != null ? telefoneDTO.getNumero() : telefoneEntity.getNumero())
+                .build();
+    }
+
+    public EnderecoEntity paraEndereco(EnderecoDTO enderecoDTO, Long usuario_id) {
+        return EnderecoEntity.builder()
+                .usuario_id(enderecoDTO.getId())
+                .rua(enderecoDTO.getRua())
+                .numero(enderecoDTO.getNumero())
+                .complemento(enderecoDTO.getComplemento())
+                .cidade(enderecoDTO.getCidade())
+                .estado(enderecoDTO.getEstado())
+                .cep(enderecoDTO.getCep())
+                .build();
+    }
+
+    public TelefoneEntity paraTelefone(TelefoneDTO telefoneDTO, Long usuarioId) {
+        return TelefoneEntity.builder()
+                .usuario_id(usuarioId)
+                .ddd(telefoneDTO.getDdd())
+                .numero(telefoneDTO.getNumero())
                 .build();
     }
 }

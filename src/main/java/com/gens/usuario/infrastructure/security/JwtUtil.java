@@ -1,11 +1,13 @@
 package com.gens.usuario.infrastructure.security;
 
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Service
@@ -14,8 +16,8 @@ public class JwtUtil {
     // Chave secreta usada para assinar e verificar tokens JWT
     private final SecretKey secretKey;
 
-    public JwtUtil() {
-        this.secretKey = Jwts.SIG.HS256.key().build();
+    public JwtUtil(@Value("${jwt.secret:minha-chave-secreta-super-segura-com-32-caracteres-2026}") String secret) {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     // Gera um token JWT com o nome de usuário e validade de 1 hora
@@ -38,7 +40,7 @@ public class JwtUtil {
     }
 
     // Extrai o nome de usuário do token JWT
-    public String extrairEmailDoToken(String token) {
+    public String extractUsername(String token) {
         // Obtém o assunto (nome de usuário) das claims do token
         return extractClaims(token).getSubject();
     }
@@ -52,7 +54,7 @@ public class JwtUtil {
     // Valida o token JWT verificando o nome de usuário e se o token não está expirado
     public boolean validateToken(String token, String username) {
         // Extrai o nome de usuário do token
-        final String extractedUsername = extrairEmailDoToken(token);
+        final String extractedUsername = extractUsername(token);
         // Verifica se o nome de usuário do token corresponde ao fornecido e se o token não está expirado
         return (extractedUsername.equals(username) && !isTokenExpired(token));
     }

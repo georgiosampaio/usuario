@@ -18,6 +18,8 @@ public class TelefoneEntity {
     private String numero;
     @Column(name = "ddd")
     private String ddd;
+    @Column(name = "usuario_id")
+    private Long usuario_id;
 
 
 
