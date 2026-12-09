@@ -20,13 +20,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         // Busca o usuário no banco de dados pelo e-mail
-        UsuarioEntity usuarioEntity = usuarioRepository.findByEmail(email)
+        UsuarioEntity usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
 
         // Cria e retorna um objeto UserDetails com base no usuário encontrado
         return org.springframework.security.core.userdetails.User
-                .withUsername(usuarioEntity.getEmail()) // Define o nome de usuário como o e-mail
-                .password(usuarioEntity.getSenha()) // Define a senha do usuário
+                .withUsername(usuario.getEmail()) // Define o nome de usuário como o e-mail
+                .password(usuario.getSenha()) // Define a senha do usuário
                 .build(); // Constrói o objeto UserDetails
     }
 }

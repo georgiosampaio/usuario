@@ -7,7 +7,7 @@ import com.gens.usuario.business.dto.UsuarioDTO;
 import com.gens.usuario.infrastructure.entity.EnderecoEntity;
 import com.gens.usuario.infrastructure.entity.TelefoneEntity;
 import com.gens.usuario.infrastructure.entity.UsuarioEntity;
-import com.gens.usuario.infrastructure.excpetion.ConflitException;
+import com.gens.usuario.infrastructure.excpetion.ConflictException;
 import com.gens.usuario.infrastructure.excpetion.ResourceNotFoundException;
 import com.gens.usuario.infrastructure.repository.EnderecoRepository;
 import com.gens.usuario.infrastructure.repository.TelefoneRepository;
@@ -26,7 +26,7 @@ public class UsuarioService {
     private final UsuarioConverter usuarioConverter;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-    private final  EnderecoRepository enderecoRepository;
+    private final EnderecoRepository enderecoRepository;
     private final TelefoneRepository telefoneRepository;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO usuarioDTO) {
@@ -38,7 +38,7 @@ public class UsuarioService {
 
     public void emailExiste(String email) {
         if (verificaEmailExistente(email)) {
-            throw new ConflitException("Email já Cadastrado");
+            throw new ConflictException("Email já Cadastrado");
         }
     }
 
@@ -58,7 +58,7 @@ public class UsuarioService {
     }
 
     public UsuarioDTO atualizarDadosUsuario(String token, UsuarioDTO usuarioDTO) {
-        String email = jwtUtil.extrairEmailDoToken(token.substring(7));
+        String email = jwtUtil.extractUsername(token.substring(7));
 
         usuarioDTO.setSenha(usuarioDTO.getSenha() != null ? passwordEncoder.encode(usuarioDTO.getSenha()) : null);
 
@@ -90,4 +90,32 @@ public class UsuarioService {
         return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(telEntity));
 
     }
+
+    public EnderecoDTO cadastraEndereco(String token, EnderecoDTO enderecoDTO) {
+        String emailDoToken = jwtUtil.extractUsername(token.substring(7));
+
+        UsuarioEntity usuarioEntity = usuarioRepository.findByEmail(emailDoToken).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado" + emailDoToken));
+
+        EnderecoEntity enderecoEntity = usuarioConverter.paraEndereco(enderecoDTO, usuarioEntity.getId());
+
+        EnderecoEntity endereco = enderecoRepository.save(enderecoEntity);
+
+        return usuarioConverter.paraEnderecosDTO(endereco);
+    }
+
+    public TelefoneDTO cadastraTelefone(String token, TelefoneDTO telefoneDTO) {
+        String emailDoToken = jwtUtil.extractUsername(token.substring(7));
+
+        UsuarioEntity usuarioEntity = usuarioRepository.findByEmail(emailDoToken).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado" + emailDoToken));
+
+        TelefoneEntity telefoneEntity = usuarioConverter.paraTelefone(telefoneDTO, usuarioEntity.getId());
+
+        TelefoneEntity telefoneEntity1 = telefoneRepository.save(telefoneEntity);
+
+        return usuarioConverter.paraTelefoneDTO(telefoneEntity1);
+    }
+
+
 }
