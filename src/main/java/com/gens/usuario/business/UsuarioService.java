@@ -9,11 +9,18 @@ import com.gens.usuario.infrastructure.entity.TelefoneEntity;
 import com.gens.usuario.infrastructure.entity.UsuarioEntity;
 import com.gens.usuario.infrastructure.excpetion.ConflictException;
 import com.gens.usuario.infrastructure.excpetion.ResourceNotFoundException;
+import com.gens.usuario.infrastructure.excpetion.UnauthorizedException;
 import com.gens.usuario.infrastructure.repository.EnderecoRepository;
 import com.gens.usuario.infrastructure.repository.TelefoneRepository;
 import com.gens.usuario.infrastructure.repository.UsuarioRepository;
 import com.gens.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,12 +35,25 @@ public class UsuarioService {
     private final JwtUtil jwtUtil;
     private final EnderecoRepository enderecoRepository;
     private final TelefoneRepository telefoneRepository;
+    private final AuthenticationManager authenticationManager;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO usuarioDTO) {
         emailExiste(usuarioDTO.getEmail());
         usuarioDTO.setSenha(passwordEncoder.encode(usuarioDTO.getSenha()));
         UsuarioEntity usuarioEntity = usuarioConverter.paraUsuario(usuarioDTO);
         return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuarioEntity));
+    }
+
+    public String autenticarUsuario(UsuarioDTO usuarioDTO) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(usuarioDTO.getEmail(), usuarioDTO.getSenha()));
+            return "Bearer " + jwtUtil.generateToken(authentication.getName());
+
+        } catch (BadCredentialsException | UsernameNotFoundException | AuthorizationDeniedException exception) {
+            throw new UnauthorizedException(
+                    "Credenciais inválidas. Verifique o email e a senha fornecidos.", exception.getCause());
+        }
     }
 
     public void emailExiste(String email) {
