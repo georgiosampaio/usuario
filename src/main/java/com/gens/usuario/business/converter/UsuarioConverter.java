@@ -108,6 +108,7 @@ public class UsuarioConverter {
                 .cep(enderecoDTO.getCep() != null ? enderecoDTO.getCep() : enderecoEntity.getCep())
                 .complemento(enderecoDTO.getComplemento() != null ? enderecoDTO.getComplemento() : enderecoEntity.getComplemento())
                 .estado(enderecoDTO.getEstado() != null ? enderecoDTO.getEstado() : enderecoEntity.getEstado())
+                .usuario_id(enderecoEntity.getId())
                 .build();
     }
 
@@ -116,6 +117,7 @@ public class UsuarioConverter {
                 .id(telefoneEntity.getId())
                 .ddd(telefoneDTO.getDdd() != null ? telefoneDTO.getDdd() : telefoneEntity.getDdd())
                 .numero(telefoneDTO.getNumero() != null ? telefoneDTO.getNumero() : telefoneEntity.getNumero())
+                .usuario_id(telefoneEntity.getId())
                 .build();
     }
 
@@ -128,6 +130,7 @@ public class UsuarioConverter {
                 .cidade(enderecoDTO.getCidade())
                 .estado(enderecoDTO.getEstado())
                 .cep(enderecoDTO.getCep())
+                .usuario_id(usuario_id)
                 .build();
     }
 
@@ -136,6 +139,7 @@ public class UsuarioConverter {
                 .usuario_id(usuarioId)
                 .ddd(telefoneDTO.getDdd())
                 .numero(telefoneDTO.getNumero())
+                .usuario_id(usuarioId)
                 .build();
     }
 }
