@@ -1,6 +1,8 @@
 package com.gens.usuario.infrastructure.excpetion;
 
+import com.gens.usuario.infrastructure.excpetion.dto.ErrorResposeDTO;
 import feign.FeignException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,8 +12,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalHandlerException {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<String> handleResourceNotFoundException(ResourceNotFoundException ex) {
-       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    public ResponseEntity<ErrorResposeDTO> handleResourceNotFoundException(ResourceNotFoundException ex,
+                                                                           HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResposeDTO.of(
+                HttpStatus.NOT_FOUND.value(),
+                ex.getMessage(),
+                request.getRequestURI(),
+                "Resource Not Found"
+        ));
     }
 
     @ExceptionHandler(ConflictException.class)
